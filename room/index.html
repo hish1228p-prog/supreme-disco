@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 방 책상 배치</title>
-<meta name="claude:search" content="가로 260cm, 세로 320cm 방을 아이소메트릭 픽셀아트로 그린 가구 배치 편집기. 침대, 책상, 의자, 액자, 옷걸이를 끌어서 옮기고 90도씩 돌려 보며 시점도 네 방향으로 바꿀 수 있다. 데스커 책상과 의자 후보를 고르면 크기가 그림에 반영되고 가격 합계가 나온다. 방 꾸미기, 룸 플래너, 인테리어 시뮬레이터.">
+<meta name="claude:search" content="가로 260cm, 세로 320cm 방을 아이소메트릭 픽셀아트로 그린 가구 배치 편집기. 침대, 책상, 의자, 액자, 나무 행거를 끌어서 옮기고 90도씩 돌려 보며 시점도 네 방향으로 바꿀 수 있다. 데스커 책상과 의자 후보를 고르면 크기가 그림에 반영되고 가격 합계가 나온다. 방 꾸미기, 룸 플래너, 인테리어 시뮬레이터.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -204,17 +204,19 @@ function buildBed(){
   return b;
 }
 function buildStool(){
+  /* 나무 행거: 기둥 4개, 위쪽 봉, 아래 선반. 옷은 봉에 걸려 있음 */
   const b = [];
-  for (const [x,y] of [[3,8],[39,8],[3,33],[39,33]]) b.push(B(x,y,0,x+3,y+3,42,C.pine));
-  b.push(B(6,11,12,39,33,14,C.pine));
-  b.push(B(1,5,42,44,38,45,C.pine));
-  b.push(B(6,9,45,40,34,56,C.cloth));
-  b.push(B(21,2,0,23,4,88,C.black));
+  for (const [x,y] of [[2,6],[55,6],[2,31],[55,31]]) b.push(B(x,y,0,x+3,y+3,150,C.pine));
+  b.push(B(2,6,150,5,34,153,C.pine), B(55,6,150,58,34,153,C.pine));
+  b.push(B(5,18.5,150,55,21.5,153,C.pine));
+  b.push(B(5,7,14,55,33,16,C.pine));
+  b.push(B(9,10,16,51,30,32,C.cloth));
   const quilt = (lx,ly,z) => (Math.floor(z/11)%2 ? null : C.oliveD);
-  b.push(B(10,5,58,36,14,88,C.gray));
-  b.push(B(6,1,88,38,15,160,C.olive,quilt));
-  b.push(B(1,2,98,6,13,150,C.olive,quilt), B(38,2,98,43,13,150,C.olive,quilt));
-  b.push(B(12,1,160,32,13,174,C.olive,quilt));
+  b.push(B(8,3,72,24,37,148,C.olive,quilt));
+  b.push(B(26,6,80,32,34,148,C.black));
+  b.push(B(33,8,96,37,32,148,C.red));
+  b.push(B(38,5,78,46,35,148,C.gray));
+  b.push(B(47,7,90,52,33,148,C.navy));
   return b;
 }
 function photoPat(x0, x1, zTop, yFace){
@@ -270,7 +272,7 @@ function buildChair(m){
 
 const ITEM_DEFS = {
   bed:    { name:'침대', w:160, d:200 },
-  stool:  { name:'옷걸이·스툴', w:45, d:40 },
+  stool:  { name:'나무 행거', w:60, d:40 },
   frames: { name:'액자', w:85, d:8 },
   desk:   { name:'책상', w:120, d:60 },
   chair:  { name:'의자', w:62, d:62 }
@@ -303,7 +305,7 @@ function layoutItems(layout){
   const m = deskModel(), w = m.w, d = m.d;
   const base = {
     bed:{x:0,y:0,rot:0,on:true},
-    stool:{x:0,y:266,rot:3,on:true},
+    stool:{x:0,y:253,rot:3,on:true},
     frames:{x:W-8,y:222,rot:1,on:true},
     desk:{x:0,y:0,rot:0,on:false}, chair:{x:0,y:0,rot:0,on:false}
   };
