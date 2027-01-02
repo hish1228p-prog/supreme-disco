@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 방 책상 배치</title>
-<meta name="claude:search" content="가로 260cm, 세로 320cm 방을 아이소메트릭 픽셀아트로 그린 가구 배치 편집기. 침대, 책상, 의자, 액자, 나무 행거를 끌어서 옮기고 90도씩 돌려 보며 시점도 네 방향으로 바꿀 수 있다. 데스커 책상과 의자 후보를 고르면 크기가 그림에 반영되고 가격 합계가 나온다. 방 꾸미기, 룸 플래너, 인테리어 시뮬레이터.">
+<meta name="claude:search" content="가로 260cm, 세로 320cm 방을 아이소메트릭 픽셀아트로 그린 가구 배치 편집기. 침대, 책상, 의자, 액자, 나무 행거를 끌어서 옮기고 90도씩 돌려 보며 시점도 네 방향으로 바꿀 수 있다. 치운 가구는 지우고 다시 놓을 수 있다. 이케아·데스커 책상과 의자 후보를 고르면 크기가 그림에 반영되고 가격 합계가 나온다. 방 꾸미기, 룸 플래너, 인테리어 시뮬레이터.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -46,6 +46,8 @@ button{font:inherit;cursor:pointer}
 .btn{font-family:var(--display);font-size:13px;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:var(--stage-ink)}
 .btn:hover{background:rgba(255,255,255,.16)}
 .btn:disabled{opacity:.4;cursor:default}
+.btn.chip{border-style:dashed;font-size:12px;padding:6px 10px}
+#removed:empty{display:none}
 .btn:focus-visible,.seg button:focus-visible,.opt input:focus-visible+.optbody{outline:2px solid #ffd84a;outline-offset:2px}
 .status{font-size:13px;min-height:2.9em;display:flex;flex-direction:column;gap:2px}
 .status .warn{color:#ffb0a2}
@@ -79,7 +81,7 @@ h2{font-family:var(--display);font-size:15px;font-weight:400;margin:0}
 <div class="wrap">
   <header>
     <h1>내 방 책상 배치</h1>
-    <p>방 260 × 320cm, 침대 160 × 200cm를 실제 비율로 그렸습니다. 가구를 끌어서 옮기고, 고른 가구는 90°씩 돌릴 수 있습니다.</p>
+    <p>방 260 × 320cm, 침대 160 × 200cm를 실제 비율로 그렸습니다. 가구를 끌어서 옮기고, 고른 가구는 90°씩 돌리거나 치울 수 있습니다.</p>
   </header>
 
   <div class="grid">
@@ -89,7 +91,9 @@ h2{font-family:var(--display);font-size:15px;font-weight:400;margin:0}
       <div class="tools">
         <button class="btn" id="btn-view" type="button">시점 돌리기</button>
         <button class="btn" id="btn-rot" type="button">고른 가구 90° 돌리기</button>
+        <button class="btn" id="btn-remove" type="button">고른 가구 치우기</button>
       </div>
+      <div class="tools" id="removed" aria-label="치운 가구"></div>
       <div class="status" id="status" aria-live="polite"></div>
     </section>
 
@@ -117,7 +121,7 @@ h2{font-family:var(--display);font-size:15px;font-weight:400;margin:0}
       <section class="card">
         <div class="total"><h2>책상 + 의자 합계</h2><strong id="total"></strong></div>
         <p class="sum" id="sum"></p>
-        <p class="src">가격은 2026년 12월 30일 검색 결과 기준입니다. 판매처, 쿠폰, 배송·설치비에 따라 달라지니 결제 전에 다시 확인하세요.
+        <p class="src">이케아 두 제품은 2027년 1월 이케아 공식몰 화면 기준, 나머지는 2026년 12월 30일 검색 결과 기준입니다. 판매처, 쿠폰, 배송·설치비에 따라 달라지니 결제 전에 다시 확인하세요.
           출처: <a href="https://prod.danawa.com/info/?pcode=4018172">다나와 데스커 베이직 책상</a>,
           <a href="https://prod.danawa.com/info/?pcode=18378431">다나와 데스커 올라운드 의자</a>,
           <a href="https://www.desker.co.kr/a/geo/office-desk-chair-set-buying-guide">데스커 구매 가이드</a>,
@@ -140,6 +144,8 @@ const OY = 12 + H * S;
 
 /* ---------- 가격 자료 ---------- */
 const DESKS = [
+  { id:'lagkapten_alex', name:'이케아 락캅텐/알렉스 책상 140×60', w:140, d:60, price:166900, approx:false, style:'alex',
+    top:'#f3f3ef', leg:'#deded9', src:'화이트 · 이케아 공식몰 할인가 (정가 178,900원, 2027.2.16까지)' },
   { id:'basic1260', name:'데스커 베이직 책상 1200×600', w:120, d:60, price:108300, approx:false, style:'fixed',
     top:'#d8b98c', leg:'#2c2d33', src:'DSAD212 · 다나와 최저가 (2026.9.1 갱신)' },
   { id:'basic1280', name:'데스커 베이직 책상 1200×800', w:120, d:80, price:122550, approx:false, style:'fixed',
@@ -152,6 +158,8 @@ const DESKS = [
     top:'#d8b98c', leg:'#2c2d33', src:'정리글에 "50만 원대 초반"으로만 나옴. 깊이 700은 가정' }
 ];
 const CHAIRS = [
+  { id:'loberget', name:'이케아 로베리에트/말셰르 회전의자', price:49900, approx:false, style:'shell', seat:'#f1f0ea', frame:'#e3e2dc', head:false,
+    src:'화이트 · 이케아 공식몰. 조립 서비스는 별도' },
   { id:'allround', name:'데스커 올라운드 체어', price:194000, approx:false, seat:'#8b9099', frame:'#e6e6e2', head:false,
     src:'오늘의집·SSG 검색가. 다나와 최저 188,000원, 공식 소비자가 252,000원(HF 화이트)' },
   { id:'t50light', name:'시디즈 T50 라이트', price:256650, approx:false, seat:'#4b4f58', frame:'#3a3c43', head:false,
@@ -233,31 +241,52 @@ function photoPat(x0, x1, zTop, yFace){
 function buildFrames(){
   return [ B(0,0,0,55,4,88,C.black,photoPat(0,55,88,4)), B(28,4,0,85,8,78,C.black,photoPat(28,85,78,8)) ];
 }
+const deskSeatX = m => (m.style === 'alex' ? (m.w + 30) / 2 : m.w / 2);   // 앉는 자리 중심 (서랍 옆)
 function buildDesk(m){
-  const w = m.w, d = m.d, top = hex(m.top), leg = hex(m.leg), b = [], cx = w/2;
+  const w = m.w, d = m.d, top = hex(m.top), leg = hex(m.leg), b = [], cx = deskSeatX(m);
+  const T = m.style === 'alex' ? 73 : 72, U = T - 3;
   if (m.style === 'motion'){
     b.push(B(8,6,0,20,d-6,3,leg), B(w-20,6,0,w-8,d-6,3,leg));
-    b.push(B(10,d/2-4,3,18,d/2+4,69,leg), B(w-18,d/2-4,3,w-10,d/2+4,69,leg));
+    b.push(B(10,d/2-4,3,18,d/2+4,U,leg), B(w-18,d/2-4,3,w-10,d/2+4,U,leg));
     b.push(B(18,d/2-2,61,w-18,d/2+2,67,leg));
+  } else if (m.style === 'alex'){
+    const line = [188,188,182], grip = [112,112,108];
+    b.push(B(2,1,0,38,d-1,U,top, (lx,ly,z) => {
+      if (Math.abs(ly-(d-1)) > 0.6) return null;
+      const r = z % 14;
+      if (z > 1 && r < 1.8) return line;
+      if (r > 10 && r < 12.4 && lx > 14 && lx < 26) return grip;
+      return null;
+    }));
+    b.push(B(w-8,4,0,w-4,8,U,leg), B(w-8,d-8,0,w-4,d-4,U,leg));
   } else {
-    for (const [x,y] of [[4,4],[w-8,4],[4,d-8],[w-8,d-8]]) b.push(B(x,y,0,x+4,y+4,69,leg));
-    b.push(B(8,5,61,w-8,7,69,leg));
+    for (const [x,y] of [[4,4],[w-8,4],[4,d-8],[w-8,d-8]]) b.push(B(x,y,0,x+4,y+4,U,leg));
+    b.push(B(8,5,61,w-8,7,U,leg));
   }
-  b.push(B(0,0,69,w,d,72,top));
-  b.push(B(cx-10,8,72,cx+10,20,73,C.black));
-  b.push(B(cx-2,11,73,cx+2,14,92,C.black));
-  b.push(B(cx-30,14,84,cx+30,17,120,C.black, (lx,ly,z) => {
-    if (Math.abs(ly-17) > 0.6 || lx < cx-28 || lx > cx+28 || z < 87 || z > 118) return null;
-    return (lx - cx + (z-87)*0.9 > 14 && lx - cx + (z-87)*0.9 < 24) ? C.screenHi : C.screen;
+  b.push(B(0,0,U,w,d,T,top));
+  b.push(B(cx-10,8,T,cx+10,20,T+1,C.black));
+  b.push(B(cx-2,11,T+1,cx+2,14,T+20,C.black));
+  b.push(B(cx-30,14,T+12,cx+30,17,T+48,C.black, (lx,ly,z) => {
+    if (Math.abs(ly-17) > 0.6 || lx < cx-28 || lx > cx+28 || z < T+15 || z > T+46) return null;
+    const t = lx - cx + (z-T-15)*0.9;
+    return (t > 14 && t < 24) ? C.screenHi : C.screen;
   }));
-  b.push(B(cx-22,d-26,72,cx+22,d-14,73.5,C.key));
-  b.push(B(cx+27,d-23,72,cx+33,d-14,74.5,C.key));
-  b.push(B(w-24,14,72,w-17,21,81,C.mug));
-  b.push(B(10,10,72,20,20,80,C.pot), B(7,7,80,23,23,96,C.leaf));
+  b.push(B(cx-22,d-26,T,cx+22,d-14,T+1.5,C.key));
+  b.push(B(cx+27,d-23,T,cx+33,d-14,T+2.5,C.key));
+  b.push(B(w-22,14,T,w-15,21,T+9,C.mug));
+  b.push(B(10,10,T,20,20,T+8,C.pot), B(7,7,T+8,23,23,T+24,C.leaf));
   return b;
 }
 function buildChair(m){
   const seat = hex(m.seat), fr = hex(m.frame), b = [];
+  if (m.style === 'shell'){   // 등받이에 구멍이 난 일체형 쉘 의자, 팔걸이 없음
+    const hole = seat.map(v => v*0.62);
+    b.push(B(6,28,3,28,34,7,fr), B(34,28,3,56,34,7,fr), B(28,6,3,34,56,7,fr));
+    b.push(B(29,29,7,33,33,42,C.steel));
+    b.push(B(10,8,42,52,50,47,seat));
+    b.push(B(10,50,42,52,54,88,seat, (lx,ly,z) => (lx > 19 && lx < 43 && z > 52 && z < 63 ? hole : null)));
+    return b;
+  }
   b.push(B(6,28,3,28,34,7,C.black), B(34,28,3,56,34,7,C.black), B(28,6,3,34,56,7,C.black));
   b.push(B(29,29,7,33,33,40,C.steel));
   b.push(B(8,6,40,54,52,48,seat));
@@ -302,27 +331,22 @@ const deskModel = () => DESKS.find(m => m.id === state.desk) || DESKS[0];
 const chairModel = () => CHAIRS.find(m => m.id === state.chair) || CHAIRS[0];
 
 function layoutItems(layout){
-  const m = deskModel(), w = m.w, d = m.d;
-  const base = {
-    bed:{x:0,y:0,rot:0,on:true},
-    stool:{x:0,y:253,rot:3,on:true},
-    frames:{x:W-8,y:222,rot:1,on:true},
-    desk:{x:0,y:0,rot:0,on:false}, chair:{x:0,y:0,rot:0,on:false}
+  const m = deskModel(), w = m.w, d = m.d, sx = deskSeatX(m), gone = state.removed || {};
+  const lay = layout === 'right' ? 'right' : 'window';
+  const desk = lay === 'right' ? {x:W-d, y:D-CURTAIN-w, rot:1} : {x:W-w, y:D-CURTAIN-d, rot:2};
+  const chair = lay === 'right' ? {x:W-d-50, y:D-CURTAIN-w+sx-31, rot:1} : {x:W-sx-31, y:D-CURTAIN-d-50, rot:2};
+  const placed = layout !== 'now';
+  return {
+    bed:{x:0,y:0,rot:0,on:!gone.bed},
+    stool:{x:0,y:253,rot:3,on:!gone.stool},
+    frames:{x:W-8,y:placed ? 86 : 222,rot:1,on:!gone.frames},
+    desk:{...desk, on:placed && !gone.desk},
+    chair:{...chair, on:placed && !gone.chair}
   };
-  if (layout === 'window'){
-    base.frames.y = 96;
-    base.desk = {x:W-w, y:D-CURTAIN-d, rot:2, on:true};
-    base.chair = {x:W-w/2-31, y:D-CURTAIN-d-50, rot:2, on:true};
-  } else if (layout === 'right'){
-    base.frames.y = 96;
-    base.desk = {x:W-d, y:D-CURTAIN-w, rot:1, on:true};
-    base.chair = {x:W-d-50, y:D-CURTAIN-w/2-31, rot:1, on:true};
-  }
-  return base;
 }
 const LAYOUT_VIEW = { now:3, window:3, right:1 };
 function defaultState(){
-  const s = { v:1, k:3, layout:'window', desk:'basic1260', chair:'allround', sel:'desk', items:null };
+  const s = { v:2, k:3, layout:'window', desk:'lagkapten_alex', chair:'loberget', sel:'desk', removed:{frames:true}, items:null };
   state = s; s.items = layoutItems('window'); return s;
 }
 function dims(id){
@@ -587,14 +611,20 @@ function updatePanel(col){
   } else line.textContent = '가구를 눌러 고른 뒤 끌어서 옮기세요.';
   st.appendChild(line);
   if (col.pairs.length){ const w = document.createElement('span'); w.className = 'warn'; w.textContent = '겹침: ' + col.pairs.join(', '); st.appendChild(w); }
-  $('btn-rot').disabled = !sel;
+  $('btn-rot').disabled = !sel; $('btn-remove').disabled = !sel;
+  const rm = $('removed'), off = ORDER.filter(id => !state.items[id].on);
+  if (rm.dataset.ids !== off.join()){
+    rm.dataset.ids = off.join(); rm.innerHTML = '';
+    for (const id of off){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn chip'; b.dataset.restore = id;
+      b.textContent = ITEM_DEFS[id].name + ' 다시 놓기'; rm.appendChild(b); }
+  }
 }
 
 /* ---------- 저장 ---------- */
 const KEY = 'room-desk-layout-v1';
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 function valid(s){
-  return s && s.v === 1 && s.items && ORDER.every(id => s.items[id] && Number.isFinite(s.items[id].x) && Number.isFinite(s.items[id].y))
+  return s && (s.v === 1 || s.v === 2) && s.items && ORDER.every(id => s.items[id] && Number.isFinite(s.items[id].x) && Number.isFinite(s.items[id].y))
     && DESKS.some(m => m.id === s.desk) && CHAIRS.some(m => m.id === s.chair);
 }
 
@@ -603,6 +633,16 @@ function applyLayout(name){
   state.layout = name; state.items = layoutItems(name); state.k = LAYOUT_VIEW[name];
   state.sel = name === 'now' ? null : 'desk';
   ORDER.forEach(id => state.items[id].on && clamp(id)); save(); draw();
+}
+function removeSel(){
+  const id = state.sel; if (!id || !state.items[id].on) return;
+  state.items[id].on = false; state.removed[id] = true; state.sel = null; save(); draw();
+}
+function restore(id){
+  if (!state.items[id]) return;
+  state.items[id].on = true; state.removed[id] = false; clamp(id); state.sel = id;
+  if (state.layout === 'now' && (id === 'desk' || id === 'chair')) state.layout = 'custom';
+  save(); draw();
 }
 function rotateSel(){
   const id = state.sel; if (!id || !state.items[id].on) return;
@@ -654,6 +694,8 @@ cv.addEventListener('touchend', endDrag); cv.addEventListener('touchcancel', end
 
 $('btn-view').addEventListener('click', () => { state.k = (state.k + 1) % 4; save(); draw(); });
 $('btn-rot').addEventListener('click', rotateSel);
+$('btn-remove').addEventListener('click', removeSel);
+$('removed').addEventListener('click', e => { const b = e.target.closest('button[data-restore]'); if (b) restore(b.dataset.restore); });
 $('layouts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyLayout(b.dataset.layout); });
 $('desks').addEventListener('change', e => {
   const old = foot('desk'); state.desk = e.target.value;
@@ -667,6 +709,7 @@ addEventListener('keydown', e => {
   if (!state.sel || !state.items[state.sel].on || /INPUT|BUTTON/.test(document.activeElement.tagName) && e.key.startsWith('Arrow') && document.activeElement.type === 'radio') return;
   const step = e.shiftKey ? 10 : 2, it = state.items[state.sel];
   if (e.key === 'r' || e.key === 'R'){ rotateSel(); return; }
+  if (e.key === 'Delete'){ removeSel(); return; }
   if (!e.key.startsWith('Arrow')) return;
   if (e.key === 'ArrowLeft') it.x -= step; else if (e.key === 'ArrowRight') it.x += step;
   else if (e.key === 'ArrowUp') it.y -= step; else it.y += step;
@@ -680,6 +723,12 @@ function start(data){
   let s = null;
   if (valid(data)) s = data;
   else { try { const j = JSON.parse(localStorage.getItem(KEY)); if (valid(j)) s = j; } catch (e) {} }
+  if (s && s.v === 1){   // 이전 저장본: 고른 이케아 제품과 치운 액자를 반영
+    s.v = 2; s.desk = 'lagkapten_alex'; s.chair = 'loberget'; s.removed = {frames:true}; state = s;
+    if (s.layout !== 'custom'){ const k = s.k; s.items = layoutItems(s.layout); s.k = k; } else s.items.frames.on = false;
+    if (s.sel && !s.items[s.sel].on) s.sel = null;
+  }
+  if (s && !s.removed) s.removed = {};
   if (s){ state = s; ORDER.forEach(id => { state.items[id].rot = (state.items[id].rot|0) % 4; clamp(id); }); }
   else defaultState();
   optionList($('desks'), DESKS, 'desk', state.desk);
